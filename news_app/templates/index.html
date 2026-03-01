@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Home page{% endblock %}
+
+{% block content %}
+<section class="hot-news">
+    <div class="container-fluid">
+        <h1>Hot news today</h1>
+        <div class="hot-news-grid">
+            {% for hot_post in hot_posts %}
+                {# Одинарные кавычки внутри url() обязательны для корректного CSS #}
+                <a href="#" class="hot-news__item" style="background: linear-gradient(rgba(0,0,0,0.33), rgba(0,0,0,0.33)), url({{ hot_post.image_url }});">
+                    <h3>{{ hot_post.title|truncatewords:7 }}</h3>
+                    <span>{{ hot_post.created_at|date:"d.m.y" }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="news-block">
+    <div class="container-fluid">
+
+        <div class="news-block__content">
+            <h3>All news</h3>
+
+            {% for post in posts %}
+            <div class="news-block__card">
+                {% if post.image_url %}
+                    <img src="{{ post.image_url}}" alt="{{ post.title }}" class="news-block__img">
+                {% else %}
+                    {# Заглушка, если в админке не загрузили картинку #}
+                    <img src="https://via.placeholder.com/300x200" class="news-block__img">
+                {% endif %}
+
+                <div class="news-block__info">
+                    <h3>{{ post.title|truncatewords:5 }}</h3>
+                    <span>{{ post.created_at|date:"d.m.y" }}</span>
+                    <a href="#" class="primary-text">#{{ post.category.name }}</a>
+                    <p>{{ post.description|truncatewords:20 }}</p>
+                    <a href="{% url 'read_news_page' pk=post.pk %}" class="primary-text">READ</a>
+                </div>
+            </div>
+            {% empty %}
+                <p>Новостей пока нет.</p>
+            {% endfor %}
+        </div>
+
+        <aside class="news-block__adv">
+            <h3>Advertising</h3>
+            <div class="news-adv__card">
+                {% for adv in advs %}
+                <img src="{{ adv.image_url }}" alt="{{adv.name}}" class="news-adv__img">
+                {% endfor %}
+            </div>
+        </aside>
+
+    </div>
+
+    <center style="margin-top: 40px;">
+        <a href="{% url 'all_news_page' %}" class="primary-text" style="border-bottom: 2px solid; padding-bottom: 5px;">See All</a>
+    </center>
+</section>
+{% endblock %}
